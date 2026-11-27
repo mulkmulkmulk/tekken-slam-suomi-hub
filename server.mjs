@@ -808,16 +808,16 @@ const server = http.createServer(async (req, res) => {
 
   // SPA routes must all return index.html on direct navigation / refresh.
   // The frontend router then resolves the actual view.
-  const isSpaRoute =
-    requestPath === "/" ||
-    requestPath === "/klipit" ||
-    requestPath === "/pelaajat" ||
-    requestPath.startsWith("/pelaajat/") ||
-    requestPath === "/valmentajat" ||
-    requestPath.startsWith("/valmentajat/");
-
-  if (isSpaRoute) {
-    filePath = path.join(__dirname, "index.html");
+  const route = requestPath.replace(/\/+$/, "") || "/";
+  if (/^\/(pelaajat|valmentajat|klipit)(?:\/|$)/.test(route)) {
+    const search = new URL(req.url, "http://localhost").search;
+    res.writeHead(308, { Location: "/2026" + encodeURI(route) + search });
+    res.end();
+    return;
+  }
+  const isArchiveRoute = route === "/2026" || route.startsWith("/2026/");
+  if (route === "/" || isArchiveRoute) {
+    filePath = isArchiveRoute ? path.join(__dirname, "2026", "index.html") : path.join(__dirname, "index.html");
     allowedRoot = __dirname;
   } else if (requestPath.startsWith("/src/")) {
     filePath = path.join(__dirname, requestPath);

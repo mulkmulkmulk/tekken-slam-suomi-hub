@@ -93,3 +93,7 @@ Nykyinen roster sisältää 23 valmentajaa. Sivusto käyttää ystäväprojektin
 5. Testaa backend: `curl http://127.0.0.1:5173/api/twitch/live`
 
 Backend tarkistaa kaikki osallistujien Twitch-kanavat yhdellä Helix Get Streams -pyynnöllä ja cachettaa tuloksen 30 sekunniksi. Frontend päivittää tilan noin minuutin välein.
+
+## Vuoden 2026 arkisto ja uusi etusivu
+
+`/` käyttää juuren index.html-tiedostoa ja src/home.css-tyylejä. `/2026` ja sen alireitit käyttävät 2026/index.html-tiedostoa sekä alkuperäistä src/main.js- ja src/style.css-toteutusta. Vanhat /pelaajat, /valmentajat ja /klipit -reitit ohjataan 308-uudelleenohjauksella arkistoon. API- ja mediapolut pysyvät ennallaan. Arkiston Twitch- ja valmentajatiedot ovat edelleen dynaamisia, eivät jäädytettyjä. Tapahtumakuvat ja Top 8 lisätään myöhemmin vahvistetuista tiedoista.

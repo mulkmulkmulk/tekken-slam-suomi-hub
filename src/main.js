@@ -23,10 +23,10 @@ const CLIPS_PER_PAGE = 12;
 
 // TEKKEN_SLAM_ROUTING_PATCH
 const viewPaths = {
-  info: "/",
-  players: "/pelaajat",
-  coaches: "/valmentajat",
-  clips: "/klipit",
+  info: "/2026",
+  players: "/2026/pelaajat",
+  coaches: "/2026/valmentajat",
+  clips: "/2026/klipit",
 };
 
 const normalizePathname = (pathname) => {
@@ -38,12 +38,13 @@ const normalizePathname = (pathname) => {
 function syncRouteFromLocation() {
   const pathname = normalizePathname(window.location.pathname);
   const parts = pathname.split("/").filter(Boolean);
+  if (parts.shift() !== "2026") { routeNotFound = true; return; }
 
   selectedPlayer = null;
   selectedCoach = null;
   routeNotFound = false;
 
-  if (pathname === "/") {
+  if (pathname === "/2026") {
     currentView = "info";
     return;
   }
@@ -141,10 +142,10 @@ async function loadCoaches() {
     coaches = data.map(mapCoach);
     coachesState = { status: "ready" };
 
-    // A direct visit to /valmentajat/<slug> is resolved before coach data
+    // A direct visit to /2026/valmentajat/<slug> is resolved before coach data
     // has finished loading. Re-sync the current URL now that the roster
     // exists so valid coach profile routes do not remain stuck on 404.
-    if (normalizePathname(window.location.pathname).startsWith("/valmentajat/")) {
+    if (normalizePathname(window.location.pathname).startsWith("/2026/valmentajat/")) {
       syncRouteFromLocation();
     }
   } catch (error) {
@@ -253,15 +254,15 @@ function infoView() {
   return `
     <section class="tournament-banner" aria-labelledby="tournament-banner-title">
       <div class="tournament-banner__copy">
-        <p class="kicker kicker--live"><span></span> TURNAUSINFO</p>
-        <h2 id="tournament-banner-title">Seuraa Tekken Slam Suomi <em>live-finaalia!</em></h2>
+        <p class="kicker kicker--live"><span></span> VUODEN 2026 ARKISTO</p>
+        <h2 id="tournament-banner-title">Tekken Slam Suomi <em>live-finaali</em></h2>
         <p class="tournament-banner__date">Perjantai 20.11.2026 <span>·</span> KLO 19.00</p>
-        <p class="tournament-banner__description">Turnaus järjestetään Vaasassa osana Kahakka 3 -tapahtumaa. Seuraa ottelukaaviota Challongessa ja katso finaali suorana Twitchissä!</p>
+        <p class="tournament-banner__description">Turnaus järjestettiin Vaasassa osana Kahakka 3 -tapahtumaa. Katso tulokset Challongesta.</p>
         <div class="tournament-banner__actions">
           <a class="button button--primary" href="https://challonge.com/m7lqlw8j" target="_blank" rel="noopener noreferrer">Katso turnauskaavio ↗</a>
           <a class="tournament-banner__stream" href="https://www.twitch.tv/vaasapubfighters" target="_blank" rel="noopener noreferrer" aria-label="Katso turnaus Vaasa Pub Fightersin Twitch-kanavalta">
             <img src="/images/vaasa-pub-fighters-logo.png" alt="" loading="lazy">
-            <span><small>SUORA LÄHETYS</small><strong>Vaasa Pub Fighters ↗</strong></span>
+            <span><small>TWITCH-KANAVA</small><strong>Vaasa Pub Fighters ↗</strong></span>
           </a>
         </div>
       </div>
@@ -269,8 +270,8 @@ function infoView() {
 
     <section class="event event--compact">
       <p class="kicker kicker--live"><span></span> HARJOITUSKAUSI</p>
-      <h2>${liveCount ? `${liveCount} osallistujaa on juuri nyt livessä` : "Seuraa harjoittelua suorana"}</h2>
-      <p>${liveCount ? "Katso käynnissä olevat harjoitusstriimit ja seuraa kehitystä kohti finaalia." : "Käy katsomassa osallistujien profiilit ja Twitch-kanavat."}</p>
+      <h2>${liveCount ? `${liveCount} osallistujaa on juuri nyt livessä` : "Tutustu vuoden 2026 osallistujiin"}</h2>
+      <p>${liveCount ? "Katso osallistujien nykyiset lähetykset." : "Käy katsomassa osallistujien profiilit ja Twitch-kanavat."}</p>
       <div class="event__actions">
         <button class="button button--primary" type="button" data-go="players">Osallistujat</button>
         <a
@@ -933,7 +934,7 @@ function coachCard(coach, index) {
   const taken = takenCoachSlugs().has(coach.slug);
 
   return `
-    <a class="coach-tile${coach.mainCharacter ? " coach-tile--character" : ""}${coach.allCharacters ? " coach-tile--mosaic" : ""}${usesSplit ? " coach-tile--split" : ""}" href="/valmentajat/${encodeURIComponent(coach.slug)}" data-coach="${coach.slug}" aria-label="Avaa valmentajan ${coach.name} profiili" style="--i:${index}">
+    <a class="coach-tile${coach.mainCharacter ? " coach-tile--character" : ""}${coach.allCharacters ? " coach-tile--mosaic" : ""}${usesSplit ? " coach-tile--split" : ""}" href="/2026/valmentajat/${encodeURIComponent(coach.slug)}" data-coach="${coach.slug}" aria-label="Avaa valmentajan ${coach.name} profiili" style="--i:${index}">
       ${coachTileArt(coach)}
       <span class="coach-tile-scrim"></span>
       <span class="coach-tile-num">P${String(index + 1).padStart(2, "0")}</span>
@@ -951,7 +952,7 @@ function coachStudentLink(coach) {
   if (!student) return "";
 
   return `
-    <a class="coach-student-link" href="/pelaajat/${encodeURIComponent(student.id)}" data-roster-player="${escapeHtml(student.id)}">
+    <a class="coach-student-link" href="/2026/pelaajat/${encodeURIComponent(student.id)}" data-roster-player="${escapeHtml(student.id)}">
       <span>Valmennettava</span>
       <strong>${escapeHtml(student.name)}</strong>
       <b aria-hidden="true">→</b>
@@ -1117,6 +1118,7 @@ function shell(content) {
     <header class="site-header">
       <button class="brand brand--button" type="button" data-go="info" aria-label="Tekken Slam Suomi etusivulle">TEKKEN SLAM <span>SUOMI</span></button>
       <nav aria-label="Päänavigaatio">
+        <a href="/">Etusivu</a>
         <button type="button" data-go="info" class="${currentView === "info" ? "active" : ""}"${current("info")}>Info</button>
         <button type="button" data-go="players" class="${currentView === "players" ? "active" : ""}"${current("players")}>Osallistujat</button>
         <button type="button" data-go="coaches" class="${currentView === "coaches" ? "active" : ""}"${current("coaches")}>Valmentajat</button>
@@ -1124,6 +1126,7 @@ function shell(content) {
       </nav>
       <button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav">Valikko</button>
       <div class="mobile-nav" id="mobile-nav" hidden>
+        <a href="/">Etusivu</a>
         <button type="button" data-go="info"${current("info")}>Info</button>
         <button type="button" data-go="players"${current("players")}>Osallistujat</button>
         <button type="button" data-go="coaches"${current("coaches")}>Valmentajat</button>
@@ -1192,7 +1195,7 @@ function render() {
     button.addEventListener("click", () => {
       const player = players.find((item) => item.id === button.dataset.player);
       if (!player) return;
-      navigateTo(`/pelaajat/${encodeURIComponent(player.id)}`);
+      navigateTo(`/2026/pelaajat/${encodeURIComponent(player.id)}`);
     });
   });
 
@@ -1202,7 +1205,7 @@ function render() {
       const player = players.find((item) => item.id === link.dataset.rosterPlayer);
       if (!player) return;
       event.preventDefault();
-      navigateTo(`/pelaajat/${encodeURIComponent(player.id)}`);
+      navigateTo(`/2026/pelaajat/${encodeURIComponent(player.id)}`);
     });
   });
 
@@ -1210,7 +1213,7 @@ function render() {
     button.addEventListener("click", () => {
       const coach = coaches.find((item) => item.slug === button.dataset.viewCoach);
       if (!coach) return;
-      navigateTo(`/valmentajat/${encodeURIComponent(coach.slug)}`);
+      navigateTo(`/2026/valmentajat/${encodeURIComponent(coach.slug)}`);
     });
   });
 
@@ -1223,16 +1226,16 @@ function render() {
       const coach = coaches.find((item) => item.slug === link.dataset.coach);
       if (!coach) return;
       event.preventDefault();
-      navigateTo(`/valmentajat/${encodeURIComponent(coach.slug)}`);
+      navigateTo(`/2026/valmentajat/${encodeURIComponent(coach.slug)}`);
     });
   });
 
   app.querySelector("[data-back-players]")?.addEventListener("click", () => {
-    navigateTo("/pelaajat");
+    navigateTo("/2026/pelaajat");
   });
 
   app.querySelector("[data-back-coaches]")?.addEventListener("click", () => {
-    navigateTo("/valmentajat");
+    navigateTo("/2026/valmentajat");
   });
 
   const coachVideo = app.querySelector("[data-coach-video]");
@@ -1294,7 +1297,7 @@ function render() {
       selectedClipPlayers = new Set([playerId]);
       clipsMediaTab = "clips";
       clipsPage = 1;
-      navigateTo("/klipit");
+      navigateTo("/2026/klipit");
     });
   });
 

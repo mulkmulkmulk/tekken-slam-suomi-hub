@@ -2143,3 +2143,7 @@ nav button:hover, nav button.active { color: white; }
   .tournament-banner__actions { max-width: 420px; margin-left: auto; margin-right: auto; }
   .tournament-banner__actions > a { min-width: 0; }
 }
+
+/* Archive navigation back to the permanent homepage. */
+.site-header nav > a { align-self: center; }
+.mobile-nav > a { display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: 13px; font-weight: 700; }
